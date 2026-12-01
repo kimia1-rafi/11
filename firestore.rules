@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    match /adminConfig/{id} { allow read, write: if false; }
+    match /users/{uid} {
+      allow read: if isAdmin() || isSelf(uid);
+      allow create: if isSelf(uid) && request.resource.data.role == "student" && request.resource.data.keys().hasOnly(["name","nameKey","nisn","classId","role","createdAt"]);
+      allow update, delete: if isAdmin();
+    }
+    match /classes/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /subjects/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    // Student exam metadata and question delivery use callable Cloud Functions; token never exposed to client reads.
+    match /exams/{id} { allow read, write: if isAdmin(); }
+    match /questions/{id} { allow read, write: if isAdmin(); }
+    match /answerDrafts/{id} { allow read, write: if isAdmin() || (signedIn() && id.matches(request.auth.uid + "_.*")); }
+    // Results are created only by submitExam using Admin SDK.
+    match /results/{id} { allow read: if isAdmin(); allow write: if false; }
+    match /siteSettings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+  }
+}

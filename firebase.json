@@ -1,0 +1,33 @@
+{
+  "functions": [
+    {
+      "source": ".",
+      "codebase": "default"
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".*",
+      "**/node_modules/**",
+      "functions.js",
+      "package.json",
+      "package-lock.json",
+      "set-admin-claim.cjs",
+      ".firebaseignore",
+      "firestore.rules",
+      "storage.rules",
+      "README.md",
+      "STATUS-FITUR.md",
+      "CHANGELOG.md",
+      "template-soal.xlsx"
+    ]
+  }
+}
